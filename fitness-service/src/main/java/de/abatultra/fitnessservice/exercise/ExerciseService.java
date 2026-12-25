@@ -7,12 +7,31 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.UUID;
+
 @Service
 @Slf4j
 @RequiredArgsConstructor
 public class ExerciseService {
 
     private final ExerciseRepository repository;
+
+    @Transactional(readOnly = true)
+    public List<ExerciseResponse> getAll() {
+        return repository.findAll().stream()
+                .map(ExerciseResponse::from)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public ExerciseResponse getById(UUID id) {
+        return ExerciseResponse.from(repository.findById(id)
+                .orElseThrow(() -> {
+                    log.warn("No exercise with id {} found", id);
+                    return new ExerciseNotFoundException("No exercise with id " + id);
+                }));
+    }
 
 
     @Transactional
