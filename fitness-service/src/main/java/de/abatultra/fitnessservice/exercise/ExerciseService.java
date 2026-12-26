@@ -34,7 +34,7 @@ public class ExerciseService {
     public ExerciseResponse create(ExerciseRequest request) {
         String normalizedName = request.name().trim();
 
-        ensureExerciseDoesNotExists(normalizedName);
+        ensureExerciseDoesNotExist(normalizedName);
 
         Exercise exercise = new Exercise(
                 normalizedName,
@@ -53,7 +53,7 @@ public class ExerciseService {
         String normalizedName = request.name().trim();
 
         if (!exercise.getName().equalsIgnoreCase(normalizedName)) {
-            ensureExerciseDoesNotExists(normalizedName);
+            ensureExerciseDoesNotExist(normalizedName);
         }
 
         exercise.setName(normalizedName);
@@ -84,9 +84,9 @@ public class ExerciseService {
         });
     }
 
-    private void ensureExerciseDoesNotExists (String name) {
+    private void ensureExerciseDoesNotExist(String name) {
         if(repository.existsByNameIgnoreCase(name)) {
-            log.warn("Exercise with name {} already exists", name);
+            log.debug("Exercise with name {} already exists", name);
             throw new ExerciseAlreadyExistsException("Exercise already exists: " + name);
         }
     }
