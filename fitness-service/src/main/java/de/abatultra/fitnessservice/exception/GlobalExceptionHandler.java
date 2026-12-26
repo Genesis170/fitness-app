@@ -57,9 +57,9 @@ public class GlobalExceptionHandler {
     }
 
 
-    // -------------------------------------------------------------------------
-    // Helper Methods
-    // -------------------------------------------------------------------------
+    /******************************************************************
+     * Private Helper Methods
+     *****************************************************************/
 
     private ProblemDetail buildProblem (HttpStatus status, String detail, HttpServletRequest request) {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(status, detail);
