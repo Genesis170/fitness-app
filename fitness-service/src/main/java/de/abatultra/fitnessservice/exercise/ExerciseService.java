@@ -34,10 +34,7 @@ public class ExerciseService {
     public ExerciseResponse create(ExerciseRequest request) {
         String normalizedName = request.name().trim();
 
-        if(repository.existsByNameIgnoreCase(normalizedName)) {
-            log.warn("Exercise with name {} already exists", normalizedName);
-            throw new ExerciseAlreadyExistsException("Exercise already exists: " + normalizedName);
-        }
+        ensureExerciseDoesNotExists(normalizedName);
 
         Exercise exercise = new Exercise(
                 normalizedName,
@@ -50,17 +47,48 @@ public class ExerciseService {
         return ExerciseResponse.from(exercise);
     }
 
+    @Transactional
+    public ExerciseResponse update(UUID id, ExerciseRequest request) {
+        Exercise exercise = findExerciseOrThrow(id);
+        String normalizedName = request.name().trim();
+
+        if (!exercise.getName().equalsIgnoreCase(normalizedName)) {
+            ensureExerciseDoesNotExists(normalizedName);
+        }
+
+        exercise.setName(normalizedName);
+        exercise.setEquipment(request.equipment());
+        exercise.setMuscleGroup(request.muscleGroup());
+
+        Exercise saved = repository.save(exercise);
+        log.info("Exercise updated: {}", saved.getId());
+        return ExerciseResponse.from(saved);
+    }
+
+    @Transactional
+    public void delete(UUID id) {
+        Exercise exercise = findExerciseOrThrow(id);
+        repository.delete(exercise);
+        log.info("Exercise deleted: {}", exercise.getId());
+    }
 
 
     /******************************************************************
      * Private Helper Methods
      *****************************************************************/
 
-    public Exercise findExerciseOrThrow(UUID id) {
+    private Exercise findExerciseOrThrow(UUID id) {
         return repository.findById(id).orElseThrow(() -> {
             log.debug("No exercise with id {} found", id);
             return new ExerciseNotFoundException("No exercise with id " + id);
         });
+    }
+
+    private void ensureExerciseDoesNotExists (String name) {
+        if(repository.existsByNameIgnoreCase(name)) {
+            log.warn("Exercise with name {} already exists", name);
+            throw new ExerciseAlreadyExistsException("Exercise already exists: " + name);
+        }
     }
 
 }
