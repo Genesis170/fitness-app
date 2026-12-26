@@ -26,11 +26,7 @@ public class ExerciseService {
 
     @Transactional(readOnly = true)
     public ExerciseResponse getById(UUID id) {
-        return ExerciseResponse.from(repository.findById(id)
-                .orElseThrow(() -> {
-                    log.warn("No exercise with id {} found", id);
-                    return new ExerciseNotFoundException("No exercise with id " + id);
-                }));
+        return ExerciseResponse.from(findExerciseOrThrow(id));
     }
 
 
@@ -53,4 +49,18 @@ public class ExerciseService {
         log.info("Exercise created: {}", exercise.getId());
         return ExerciseResponse.from(exercise);
     }
+
+
+
+    /******************************************************************
+     * Private Helper Methods
+     *****************************************************************/
+
+    public Exercise findExerciseOrThrow(UUID id) {
+        return repository.findById(id).orElseThrow(() -> {
+            log.debug("No exercise with id {} found", id);
+            return new ExerciseNotFoundException("No exercise with id " + id);
+        });
+    }
+
 }
