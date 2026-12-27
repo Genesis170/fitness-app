@@ -11,7 +11,7 @@ Backend service for managing training exercises and (planned) workouts.
 - [ ] Kubernetes, Prometheus, Grafana
 
 ## Tech Stack
-Java, Spring Boot, PostgreSQL, Flyway, Testcontainers, Docker Compose
+Java 21, Spring Boot, PostgreSQL, Flyway, Testcontainers, Docker Compose
 
 ## Getting Started
 Prerequisites: Java and Docker
