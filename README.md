@@ -5,7 +5,7 @@ Backend service for managing training exercises and (planned) workouts.
 ## Status
 - [x] Create, read, update, and delete exercises
 - [x] PostgreSQL with Flyway migrations
-- [ ] Integration tests in CI (GitHub Actions)
+- [x] Integration tests in CI (GitHub Actions)
 - [ ] Workouts and sets
 - [ ] Authentication with Keycloak
 - [ ] Kubernetes, Prometheus, Grafana
