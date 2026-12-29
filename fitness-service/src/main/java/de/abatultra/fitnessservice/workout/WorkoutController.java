@@ -45,6 +45,30 @@ public class WorkoutController {
         return ResponseEntity.created(location).body(created);
     }
 
+    @PostMapping("/{id}/start")
+    public ResponseEntity<WorkoutResponse> start(
+            @PathVariable UUID id,
+            @RequestHeader("X-User-Id") UUID userId) {
+        return ResponseEntity.ok(service.start(id, userId));
+    }
+
+    @PostMapping("/{id}/finish")
+    public ResponseEntity<WorkoutResponse> finish(
+            @PathVariable UUID id,
+            @RequestHeader("X-User-Id") UUID userId) {
+        return ResponseEntity.ok(service.finish(id, userId));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(
+            @PathVariable UUID id,
+            @RequestHeader("X-User-Id") UUID userId) {
+        service.delete(id, userId);
+        return ResponseEntity.noContent().build();
+
+    }
+
+
 
 
 }
