@@ -1,8 +1,9 @@
 package de.abatultra.fitnessservice.workout;
 
+import de.abatultra.fitnessservice.exercise.Exercise;
+import de.abatultra.fitnessservice.exercise.ExerciseNotFoundException;
 import de.abatultra.fitnessservice.exercise.ExerciseRepository;
-import de.abatultra.fitnessservice.workout.dto.CreateWorkoutRequest;
-import de.abatultra.fitnessservice.workout.dto.WorkoutResponse;
+import de.abatultra.fitnessservice.workout.dto.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -16,13 +17,13 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class WorkoutService {
 
-    private final WorkoutRepository Workoutrepository;
+    private final WorkoutRepository workoutrepository;
     private final ExerciseRepository exerciseRepository;
 
 
     @Transactional(readOnly = true)
     public List<WorkoutResponse> getAll(UUID userId) {
-        return Workoutrepository.findByUserIdOrderByStartedAtDesc(userId)
+        return workoutrepository.findByUserIdOrderByStartedAtDesc(userId)
                 .stream()
                 .map(WorkoutResponse::from)
                 .toList();
@@ -33,6 +34,43 @@ public class WorkoutService {
         return WorkoutResponse.from(findOrThrow(id, userId));
     }
 
+    //TODO NEEDS TO BE REFACTORED
+    @Transactional
+    public WorkoutResponse create(UUID userId, CreateWorkoutRequest request) {
+
+        int position = 1;
+        Workout workout = new Workout(userId, request.name().trim(), request.note());
+
+        List<CreateWorkoutExerciseRequest> exerciseRequests =
+                request.exercises() == null ? List.of() : request.exercises();
+
+        for (CreateWorkoutExerciseRequest exerciseRequest : exerciseRequests) {
+            Exercise exercise = exerciseRepository.findById(exerciseRequest.exerciseId())
+                    .orElseThrow(() -> new ExerciseNotFoundException(
+                            "No exercise with id " + exerciseRequest.exerciseId()));
+            WorkoutExercise workoutExercise = new WorkoutExercise(exercise, position++);
+
+            List<CreateWorkoutSetRequest> setRequests =
+                    exerciseRequest.sets() == null ? List.of() : exerciseRequest.sets();
+
+            int setNumber = 1;
+            for(CreateWorkoutSetRequest set : setRequests) {
+                WorkoutSet workoutSet = new WorkoutSet();
+                workoutSet.setSetNumber(setNumber++);
+                workoutSet.setReps(set.reps());
+                workoutSet.setWeightKg(set.weightKg());
+                workoutSet.setCompleted(set.completed());
+
+                workoutExercise.addSet(workoutSet);
+            }
+
+            workout.addExercise(workoutExercise);
+
+        }
+
+        return WorkoutResponse.from(workoutrepository.save(workout));
+
+    }
 
 
 
@@ -41,7 +79,7 @@ public class WorkoutService {
      *****************************************************************/
 
     private Workout findOrThrow(UUID id, UUID userId) {
-        return Workoutrepository.findByIdAndUserId(id, userId).orElseThrow(() -> {
+        return workoutrepository.findByIdAndUserId(id, userId).orElseThrow(() -> {
             log.debug("Workout with id {} not found", id);
             return new WorkoutNotFoundException("Workout with id " + id + " not found");
         });
