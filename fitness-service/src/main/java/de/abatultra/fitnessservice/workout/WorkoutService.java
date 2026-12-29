@@ -1,5 +1,6 @@
 package de.abatultra.fitnessservice.workout;
 
+import de.abatultra.fitnessservice.exercise.ExerciseRepository;
 import de.abatultra.fitnessservice.workout.dto.CreateWorkoutRequest;
 import de.abatultra.fitnessservice.workout.dto.WorkoutResponse;
 import lombok.RequiredArgsConstructor;
@@ -15,12 +16,13 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class WorkoutService {
 
-    private final WorkoutRepository repository;
+    private final WorkoutRepository Workoutrepository;
+    private final ExerciseRepository exerciseRepository;
 
 
     @Transactional(readOnly = true)
     public List<WorkoutResponse> getAll(UUID userId) {
-        return repository.findByUserIdOrderByStartedAtDesc(userId)
+        return Workoutrepository.findByUserIdOrderByStartedAtDesc(userId)
                 .stream()
                 .map(WorkoutResponse::from)
                 .toList();
@@ -39,7 +41,7 @@ public class WorkoutService {
      *****************************************************************/
 
     private Workout findOrThrow(UUID id, UUID userId) {
-        return repository.findByIdAndUserId(id, userId).orElseThrow(() -> {
+        return Workoutrepository.findByIdAndUserId(id, userId).orElseThrow(() -> {
             log.debug("Workout with id {} not found", id);
             return new WorkoutNotFoundException("Workout with id " + id + " not found");
         });
