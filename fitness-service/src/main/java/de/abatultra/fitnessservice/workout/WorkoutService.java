@@ -9,6 +9,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -17,13 +19,13 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class WorkoutService {
 
-    private final WorkoutRepository workoutrepository;
+    private final WorkoutRepository workoutRepository;
     private final ExerciseRepository exerciseRepository;
 
 
     @Transactional(readOnly = true)
     public List<WorkoutResponse> getAll(UUID userId) {
-        return workoutrepository.findByUserIdOrderByStartedAtDesc(userId)
+        return workoutRepository.findByUserIdOrderByStartedAtDesc(userId)
                 .stream()
                 .map(WorkoutResponse::from)
                 .toList();
@@ -55,20 +57,42 @@ public class WorkoutService {
 
             int setNumber = 1;
             for(CreateWorkoutSetRequest set : setRequests) {
-                WorkoutSet workoutSet = new WorkoutSet();
-                workoutSet.setSetNumber(setNumber++);
-                workoutSet.setReps(set.reps());
-                workoutSet.setWeightKg(set.weightKg());
-                workoutSet.setCompleted(set.completed());
-
-                workoutExercise.addSet(workoutSet);
+                workoutExercise.addSet(new WorkoutSet(workoutExercise, setNumber++,
+                        set.reps(), set.weightKg(), set.completed()));
             }
 
             workout.addExercise(workoutExercise);
 
         }
 
-        return WorkoutResponse.from(workoutrepository.save(workout));
+        return WorkoutResponse.from(workoutRepository.save(workout));
+
+    }
+
+    @Transactional
+    public void delete(UUID workoutId, UUID userId) {
+        Workout workout = findOrThrow(workoutId, userId);
+        workoutRepository.delete(workout);
+        log.info("Workout with id {} has been deleted", workoutId);
+    }
+
+    @Transactional
+    public WorkoutResponse start(UUID workoutId, UUID userId) {
+        Workout workout = findOrThrow(workoutId, userId);
+        workout.start(Instant.now());
+        log.info("Workout {} has started", workoutId);
+        workoutRepository.save(workout);
+        return WorkoutResponse.from(workout);
+
+    }
+
+    @Transactional
+    public WorkoutResponse finish(UUID workoutId, UUID userId) {
+        Workout workout = findOrThrow(workoutId, userId);
+        workout.finish(Instant.now());
+        log.info("Workout {} has finished", workoutId);
+        workoutRepository.save(workout);
+        return WorkoutResponse.from(workout);
 
     }
 
@@ -79,7 +103,7 @@ public class WorkoutService {
      *****************************************************************/
 
     private Workout findOrThrow(UUID id, UUID userId) {
-        return workoutrepository.findByIdAndUserId(id, userId).orElseThrow(() -> {
+        return workoutRepository.findByIdAndUserId(id, userId).orElseThrow(() -> {
             log.debug("Workout with id {} not found", id);
             return new WorkoutNotFoundException("Workout with id " + id + " not found");
         });
