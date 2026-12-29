@@ -8,7 +8,7 @@ Backend service for managing training exercises and workouts.
 - [x] PostgreSQL with Flyway migrations
 - [x] Integration tests for exercises in CI (GitHub Actions)
 - [x] Multi-stage Docker build for `fitness-service`
-- [ ] Integration tests for workouts
+- [x] Integration tests for workouts
 - [ ] Authentication with Keycloak
 - [ ] Kubernetes, Prometheus, Grafana
 
