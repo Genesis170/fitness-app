@@ -65,14 +65,14 @@ public class Workout {
     }
 
     public void start(Instant time) {
-        if (startedAt != null) throw new IllegalStateException("Workout already started");
+        if (startedAt != null) throw new WorkoutStateException("Workout already started");
         this.startedAt = time;
     }
 
     public void finish(Instant time) {
-        if (endedAt != null) throw new IllegalStateException("Workout already finished");
-        if (startedAt == null) throw new IllegalStateException("Workout not started yet");
-        if (time.isBefore(startedAt)) throw new IllegalArgumentException("End before start");
+        if (endedAt != null) throw new WorkoutStateException("Workout already finished");
+        if (startedAt == null) throw new WorkoutStateException("Workout not started");
+        if (time.isBefore(startedAt)) throw new WorkoutStateException("End before start");
         this.endedAt = time;
     }
 
