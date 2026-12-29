@@ -36,7 +36,7 @@ public class Workout {
     @Column(length = 200)
     private String note;
 
-    @Column(name = "started_at", nullable = false)
+    @Column(name = "started_at")
     private Instant startedAt;
 
     @Column(name = "ended_at")
@@ -48,11 +48,10 @@ public class Workout {
 
 
 
-    public Workout(UUID userId, String name, String note, Instant startedAt) {
+    public Workout(UUID userId, String name, String note) {
         this.userId = userId;
         this.name = name;
         this.note = note;
-        this.startedAt = startedAt;
     }
 
     public void addExercise(WorkoutExercise e) {
@@ -65,8 +64,14 @@ public class Workout {
         e.setWorkout(null);
     }
 
+    public void start(Instant time) {
+        if (startedAt != null) throw new IllegalStateException("Workout already started");
+        this.startedAt = time;
+    }
+
     public void finish(Instant time) {
         if (endedAt != null) throw new IllegalStateException("Workout already finished");
+        if (startedAt == null) throw new IllegalStateException("Workout not started yet");
         if (time.isBefore(startedAt)) throw new IllegalArgumentException("End before start");
         this.endedAt = time;
     }
