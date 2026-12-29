@@ -1,13 +1,14 @@
 # Fitness App
 
-Backend service for managing training exercises and (planned) workouts.
+Backend service for managing training exercises and workouts.
 
 ## Status
 - [x] Create, read, update, and delete exercises
+- [x] Create, start, finish, and delete workouts with sets
 - [x] PostgreSQL with Flyway migrations
-- [x] Integration tests in CI (GitHub Actions)
+- [x] Integration tests for exercises in CI (GitHub Actions)
 - [x] Multi-stage Docker build for `fitness-service`
-- [x] Workouts and sets
+- [ ] Integration tests for workouts
 - [ ] Authentication with Keycloak
 - [ ] Kubernetes, Prometheus, Grafana
 
@@ -21,7 +22,7 @@ Prerequisite: Docker
 docker compose up --build
 ```
 
-The API is available at `http://localhost:8080/api/v1/exercises`.
+The API is available at `http://localhost:8080/api/v1`.
 
 ### Local development
 Requires Java 21.
@@ -33,8 +34,8 @@ cd fitness-service
 ```
 
 ## API
-Base path: `/api/v1/exercises`
 
+### Exercises (`/api/v1/exercises`)
 | Method | Path | Description |
 |---|---|---|
 | GET | `/` | List all exercises |
@@ -43,13 +44,35 @@ Base path: `/api/v1/exercises`
 | PUT | `/{id}` | Update an exercise |
 | DELETE | `/{id}` | Delete an exercise |
 
-Example body:
+```json
+{ "name": "Bench Press", "equipment": "BARBELL", "muscleGroup": "CHEST" }
+```
+
+### Workouts (`/api/v1/workouts`)
+All requests require the header `X-User-Id: <UUID>`.
+
+> **Development only:** the header is not verified. It will be replaced by the
+> user ID from the Keycloak token.
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/` | List your workouts |
+| GET | `/{id}` | Get one workout |
+| POST | `/` | Create a workout |
+| POST | `/{id}/start` | Start a workout |
+| POST | `/{id}/finish` | Finish a workout |
+| DELETE | `/{id}` | Delete a workout |
 
 ```json
 {
-  "name": "Bench Press",
-  "equipment": "BARBELL",
-  "muscleGroup": "CHEST"
+  "name": "Push Day",
+  "note": "Heavy bench",
+  "exercises": [
+    {
+      "exerciseId": "<exercise-id>",
+      "sets": [{ "reps": 8, "weightKg": 80, "completed": false }]
+    }
+  ]
 }
 ```
 
