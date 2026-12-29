@@ -2,6 +2,8 @@ package de.abatultra.fitnessservice.exception;
 
 import de.abatultra.fitnessservice.exercise.ExerciseAlreadyExistsException;
 import de.abatultra.fitnessservice.exercise.ExerciseNotFoundException;
+import de.abatultra.fitnessservice.workout.WorkoutNotFoundException;
+import de.abatultra.fitnessservice.workout.WorkoutStateException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -33,6 +35,20 @@ public class GlobalExceptionHandler {
                                                  HttpServletRequest request) {
         log.debug("Not found (404): {}", ex.getMessage());
         return buildProblem(HttpStatus.NOT_FOUND, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(WorkoutNotFoundException.class)
+    public ProblemDetail handleWorkoutNotFound (WorkoutNotFoundException ex,
+                                                HttpServletRequest request) {
+        log.debug("Not found (404): {}", ex.getMessage());
+        return buildProblem(HttpStatus.NOT_FOUND, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(WorkoutStateException.class)
+    public ProblemDetail handleWorkoutStateException (WorkoutStateException ex,
+                                                      HttpServletRequest request) {
+        log.debug("Conflict (409): {}", ex.getMessage());
+        return buildProblem(HttpStatus.CONFLICT, ex.getMessage(), request);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
