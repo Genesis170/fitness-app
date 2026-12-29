@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 
 
-public record WorkoutRequest(
+public record CreateWorkoutRequest(
 
         @NotBlank @Size(max = 50) String name,
         @Size(max = 200) String note,
