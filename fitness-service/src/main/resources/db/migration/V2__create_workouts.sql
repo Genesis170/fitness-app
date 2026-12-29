@@ -3,7 +3,7 @@ CREATE TABLE workouts (
                           user_id    UUID        NOT NULL,
                           name       VARCHAR(50) NOT NULL,
                           note       VARCHAR(200),
-                          started_at TIMESTAMPTZ NOT NULL,
+                          started_at TIMESTAMPTZ,
                           ended_at   TIMESTAMPTZ
 );
 
