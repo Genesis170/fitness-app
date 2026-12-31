@@ -1,0 +1,11 @@
+### Keycloak Token – testuser
+POST http://localhost:8081/realms/fitness/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=fitness-api&username=testuser&password=test
+
+> {%
+    client.global.set("access_token", response.body.access_token);
+    client.log("Token gespeichert für sub: " + response.body.access_token.substring(0, 20) + "...");
+%}
+
