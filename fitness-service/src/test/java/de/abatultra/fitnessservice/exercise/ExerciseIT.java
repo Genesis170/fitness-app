@@ -60,4 +60,22 @@ class ExerciseIT {
                 .with(jwt()))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    void rejectsRequestWithoutToken() throws Exception {
+        mvc.perform(get("/api/v1/exercises"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void forbidsCreatingExerciseWithoutAdminRole() throws Exception {
+        mvc.perform(post("/api/v1/exercises")
+                        .with(jwt())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {"name":"Curl","equipment":"DUMBBELL","muscleGroup":"BICEPS"}
+                            """))
+                .andExpect(status().isForbidden());
+    }
+
 }
