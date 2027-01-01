@@ -9,7 +9,7 @@ Backend service for managing training exercises and workouts.
 - [x] Integration tests for exercises in CI (GitHub Actions)
 - [x] Multi-stage Docker build for `fitness-service`
 - [x] Integration tests for workouts
-- [ ] Authentication with Keycloak
+- [x] Authentication with Keycloak
 - [ ] Kubernetes, Prometheus, Grafana
 
 ## Tech Stack
@@ -49,7 +49,7 @@ cd fitness-service
 ```
 
 ### Workouts (`/api/v1/workouts`)
-All requests require the header `X-User-Id: <UUID>`.
+All requests require the header `Authorization: Bearer <token>`.
 
 > **Development only:** the header is not verified. It will be replaced by the
 > user ID from the Keycloak token.
