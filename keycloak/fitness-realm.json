@@ -1,0 +1,38 @@
+{
+  "realm": "fitness",
+  "enabled": true,
+  "roles": {
+    "realm": [{ "name": "ADMIN" }]
+  },
+  "clients": [
+    {
+      "clientId": "fitness-api",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": ["https://oauth.pstmn.io/v1/callback"]
+    }
+  ],
+  "users": [
+    {
+      "username": "testuser",
+      "enabled": true,
+      "email": "testuser@test.com",
+      "emailVerified": true,
+      "firstName": "Test",
+      "lastName": "Admin",
+      "credentials": [{ "type": "password", "value": "test", "temporary": false }],
+      "realmRoles": ["ADMIN"]
+    },
+    {
+      "username": "ben",
+      "enabled": true,
+      "email": "ben@test.com",
+      "emailVerified": true,
+      "firstName": "Ben",
+      "lastName": "User",
+      "credentials": [{ "type": "password", "value": "test", "temporary": false }]
+    }
+  ]
+}
